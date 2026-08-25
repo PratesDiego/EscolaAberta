@@ -1,22 +1,22 @@
-# EscolaAberta# 🌱 ESP32 Agro — Monitor de Umidade do Solo
+# 🌱 ESP32 Agro — Monitor de Umidade do Solo
 
-Sistema de monitoramento de umidade do solo desenvolvido com **ESP32**, utilizando um sensor de umidade e um **LED RGB** para indicar visualmente o estado do solo.
+Sistema de monitoramento de umidade do solo desenvolvido com **ESP32** e um **sensor de umidade do solo**.
 
-O projeto também disponibiliza um **painel web**, hospedado diretamente no ESP32, que permite visualizar a umidade atual, o estado do solo e o histórico de momentos em que o solo ficou seco.
+O sistema realiza leituras periódicas do sensor e disponibiliza as informações por meio de um **painel web**, hospedado diretamente no ESP32.
 
 ---
 
 ## 📌 Sobre o Projeto
 
-O **ESP32 Agro** foi desenvolvido para auxiliar no monitoramento de condições do solo em projetos de agricultura, jardinagem e automação.
+O **ESP32 Agro** foi desenvolvido para auxiliar no monitoramento das condições de umidade do solo em projetos de agricultura, jardinagem e automação.
 
-O sistema realiza leituras periódicas do sensor de umidade e classifica o solo em três estados:
+O sistema realiza leituras do sensor e classifica o solo em três estados:
 
-| Umidade     | Estado           | LED      |
-| ----------- | ---------------- | -------- |
-| Até 30%     | 🔴 SECO          | Vermelho |
-| 31% a 79%   | 🟢 ADEQUADO      | Verde    |
-| 80% ou mais | 🔵 MUITO MOLHADO | Azul     |
+| Umidade     | Estado           |
+| ----------- | ---------------- |
+| Até 30%     | 🔴 SECO          |
+| 31% a 79%   | 🟢 ADEQUADO      |
+| 80% ou mais | 🔵 MUITO MOLHADO |
 
 Quando o solo entra no estado **SECO**, o sistema registra o evento no histórico.
 
@@ -33,7 +33,7 @@ const int VALOR_SECO = 2500;
 const int VALOR_MOLHADO = 1100;
 ```
 
-A conversão é feita através da função:
+A conversão é realizada através da função:
 
 ```cpp
 umidadePorcentagem = map(
@@ -49,43 +49,44 @@ O resultado é limitado entre **0% e 100%**.
 
 ---
 
-## 🔴🟢🔵 LED RGB
+## 📊 Classificação do Solo
 
-O LED RGB funciona como indicador visual do estado do solo.
+O sistema utiliza dois limites principais:
+
+```cpp
+const int LIMITE_SECO = 30;
+const int LIMITE_MUITO_MOLHADO = 80;
+```
 
 ### 🔴 Solo seco
 
-Quando a umidade é igual ou inferior a 30%:
+Quando a umidade é igual ou inferior a **30%**, o sistema classifica o solo como:
 
-```cpp
-setCorLed(255, 0, 0);
+```text
+SECO
 ```
 
-O LED fica **vermelho**.
+Nesse momento, um evento é registrado no histórico.
 
 ### 🟢 Solo adequado
 
-Quando a umidade está entre 31% e 79%:
+Quando a umidade está entre **31% e 79%**, o sistema classifica o solo como:
 
-```cpp
-setCorLed(0, 255, 0);
+```text
+ADEQUADO
 ```
-
-O LED fica **verde**.
 
 ### 🔵 Solo muito molhado
 
-Quando a umidade é igual ou superior a 80%:
+Quando a umidade é igual ou superior a **80%**, o sistema classifica o solo como:
 
-```cpp
-setCorLed(0, 0, 255);
+```text
+MUITO MOLHADO
 ```
-
-O LED fica **azul**.
 
 ---
 
-## 📊 Painel Web
+## 🌐 Painel Web
 
 O ESP32 cria um servidor web utilizando a biblioteca `WebServer`.
 
@@ -126,7 +127,7 @@ Exemplo de resposta:
 }
 ```
 
-Essa API pode ser utilizada posteriormente por outros sistemas, aplicativos ou dashboards.
+Essa API pode ser utilizada futuramente por outros sistemas, aplicativos ou dashboards.
 
 ---
 
@@ -134,19 +135,15 @@ Essa API pode ser utilizada posteriormente por outros sistemas, aplicativos ou d
 
 * ESP32
 * Sensor de umidade do solo
-* LED RGB
-* Resistores para o LED RGB
-* Jumpers
 * Protoboard
+* Jumpers
 * Cabo USB
 
 ---
 
-## 🔌 Ligações
+## 🔌 Ligação do Sensor
 
-### Sensor de Umidade
-
-O pino analógico do sensor deve ser conectado ao:
+O pino analógico do sensor de umidade deve ser conectado ao:
 
 ```text
 ESP32 GPIO 34
@@ -157,24 +154,6 @@ No código:
 ```cpp
 #define SENSOR_PIN 34
 ```
-
-### LED RGB
-
-| Cor         | GPIO |
-| ----------- | ---: |
-| 🔴 Vermelho |   25 |
-| 🟢 Verde    |   26 |
-| 🔵 Azul     |   27 |
-
-Definidos no código:
-
-```cpp
-#define LED_R_PIN 25
-#define LED_G_PIN 26
-#define LED_B_PIN 27
-```
-
-> ⚠️ Caso esteja utilizando um LED RGB de **ânodo comum**, é necessário inverter os valores das cores. O código já possui suporte para essa configuração.
 
 ---
 
@@ -187,12 +166,13 @@ O projeto utiliza as seguintes bibliotecas:
 #include <WebServer.h>
 ```
 
-Essas bibliotecas são utilizadas para:
+### WiFi.h
 
-* Conectar o ESP32 à rede Wi-Fi;
-* Criar o servidor HTTP;
-* Disponibilizar o painel web;
-* Disponibilizar a API `/status`.
+Responsável pela conexão do ESP32 com a rede Wi-Fi.
+
+### WebServer.h
+
+Responsável pela criação do servidor web e das rotas utilizadas pelo sistema.
 
 ---
 
@@ -243,7 +223,7 @@ Conecte o ESP32 ao computador através do cabo USB e envie o código.
 
 ### 6. Abra o Monitor Serial
 
-Utilize:
+Configure o Monitor Serial para:
 
 ```text
 115200 baud
@@ -342,7 +322,7 @@ Algumas funcionalidades que podem ser adicionadas futuramente:
 
 ## 🎯 Objetivo
 
-O objetivo do projeto é desenvolver uma solução simples e acessível para **monitoramento de umidade do solo**, utilizando IoT e automação para facilitar o acompanhamento das condições de uma plantação ou ambiente de cultivo.
+O objetivo do projeto é desenvolver uma solução simples e acessível para **monitoramento de umidade do solo**, utilizando conceitos de IoT e automação para facilitar o acompanhamento das condições de uma plantação ou ambiente de cultivo.
 
 ---
 
@@ -357,7 +337,6 @@ O objetivo do projeto é desenvolver uma solução simples e acessível para **m
 * **JSON**
 * **WebServer**
 * **Sensor de Umidade do Solo**
-* **LED RGB**
 
 ---
 
@@ -366,5 +345,8 @@ O objetivo do projeto é desenvolver uma solução simples e acessível para **m
 Este projeto pode ser utilizado para fins educacionais e de estudo.
 
 ---
+
+⭐ **Se este projeto foi útil para você, considere deixar uma estrela no repositório!**
+
 
 ⭐ **Se este projeto foi útil para você, considere deixar uma estrela no repositório!**
